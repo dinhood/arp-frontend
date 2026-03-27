@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- Cabeçalho básico da página -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Título exibido na aba do navegador -->
+  <title>Arp Medical | CRM de Estoque</title>
+
+  <!-- CSS principal do sistema -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Biblioteca dos gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Container geral do sistema -->
+  <div class="container">
+
+    <!-- Área de mensagens de erro e sucesso -->
+    <section id="mensagem" class="mensagem hidden"></section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 1: PÁGINA INICIAL / HOME -->
+    <!-- ====================================================== -->
+    <section id="view-home" class="page-view active">
+
+      <!-- Cabeçalho principal da home -->
+      <header class="hero">
+        <div class="hero-content">
+          <div>
+            <span class="hero-badge">Arp Medical CRM</span>
+            <h1>Central de Operações</h1>
+            <p class="hero-subtitle">
+              Painel principal da ARP Medical para controle de produtos, insumos e vendas.
+            </p>
+          </div>
+
+          <!-- Botões rápidos da home -->
+          <div class="hero-actions">
+            <button type="button" onclick="abrirModulo('produtos', 'produto')">Novo Produto</button>
+            <button type="button" class="secondary" onclick="abrirModulo('insumos', 'insumos')">Novo Insumo</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Cards clicáveis dos módulos -->
+      <section class="dashboard-cards dashboard-cards-home">
+
+        <!-- Card do módulo Produtos -->
+        <button class="dashboard-card clickable" type="button" onclick="abrirModulo('produtos', 'estoque')">
+          <div class="card-top">
+            <span class="card-label">Módulo</span>
+
+            <!-- Ícone de produtos com visual azul translúcido -->
+            <span class="card-icon blue-glass-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"></path>
+                <path d="M4 7.5V16.5L12 21v-9"></path>
+                <path d="M20 7.5V16.5L12 21"></path>
+              </svg>
+            </span>
+          </div>
+
+          <h3>Produtos</h3>
+          <p>Acesse o estoque de produtos e o cadastro de novos itens.</p>
+          <span class="card-link">Abrir módulo</span>
+        </button>
+
+        <!-- Card do módulo Insumos -->
+        <button class="dashboard-card clickable" type="button" onclick="abrirModulo('insumos', 'estoque-insumos')">
+          <div class="card-top">
+            <span class="card-label">Módulo</span>
+
+            <!-- Ícone de insumos com visual azul translúcido -->
+            <span class="card-icon blue-glass-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M14 3v6.2l4.95 7.42A3 3 0 0 1 16.46 21H7.54a3 3 0 0 1-2.49-4.38L10 9.2V3"></path>
+                <path d="M9 3h6"></path>
+                <path d="M8 14h8"></path>
+              </svg>
+            </span>
+          </div>
+
+          <h3>Insumos</h3>
+          <p>Consulte o estoque de insumos e gerencie cadastro e fornecedores.</p>
+          <span class="card-link">Abrir módulo</span>
+        </button>
+
+        <!-- Card do módulo Vendas -->
+        <button class="dashboard-card clickable" type="button" onclick="abrirModulo('vendas', 'venda')">
+          <div class="card-top">
+            <span class="card-label">Módulo</span>
+
+            <!-- Ícone de vendas com visual azul translúcido -->
+            <span class="card-icon blue-glass-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3v18"></path>
+                <path d="M16.5 7.5c0-1.93-2.01-3.5-4.5-3.5S7.5 5.57 7.5 7.5 9.51 11 12 11s4.5 1.57 4.5 3.5S14.49 18 12 18s-4.5-1.57-4.5-3.5"></path>
+              </svg>
+            </span>
+          </div>
+
+          <h3>Vendas</h3>
+          <p>Registre vendas e acompanhe o histórico de saídas.</p>
+          <span class="card-link">Abrir módulo</span>
+        </button>
+      </section>
+
+      <!-- Cards de resumo da home -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">Produtos em estoque</span>
+          <strong id="resumo-total-produtos">0</strong>
+          <p>Total somado de unidades disponíveis.</p>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Insumos em estoque</span>
+          <strong id="resumo-total-insumos">0</strong>
+          <p>Total somado de insumos disponíveis.</p>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Itens cadastrados</span>
+          <strong id="resumo-itens-cadastrados">0</strong>
+          <p>Quantidade total entre produtos e insumos cadastrados.</p>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Vendas registradas</span>
+          <strong id="resumo-total-vendas">0</strong>
+          <p>Total de lançamentos de venda já registrados.</p>
+        </div>
+      </section>
+
+      <!-- Área dos gráficos da home -->
+      <section class="chart-grid">
+
+        <!-- Gráfico de produtos -->
+        <div class="card chart-card">
+          <div class="section-header">
+            <div>
+              <h2>Estoque de Produtos</h2>
+              <p class="section-subtitle">Visão gráfica das quantidades disponíveis</p>
+            </div>
+          </div>
+
+          <div class="chart-wrapper">
+            <canvas id="grafico-produtos"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico de insumos -->
+        <div class="card chart-card">
+          <div class="section-header">
+            <div>
+              <h2>Estoque de Insumos</h2>
+              <p class="section-subtitle">Visão gráfica das quantidades disponíveis</p>
+            </div>
+          </div>
+
+          <div class="chart-wrapper">
+            <canvas id="grafico-insumos"></canvas>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 2: ÁREA DOS MÓDULOS -->
+    <!-- ====================================================== -->
+    <section id="view-modulo" class="page-view">
+
+      <!-- Cabeçalho da área de módulos -->
+      <header class="hero hero-module">
+        <div class="hero-content">
+          <div>
+            <span class="hero-badge">Arp Medical CRM</span>
+            <h1 id="titulo-modulo">Módulo</h1>
+            <p id="subtitulo-modulo" class="hero-subtitle">
+              Gerencie as informações deste módulo.
+            </p>
+          </div>
+
+          <!-- Botões do cabeçalho do módulo -->
+          <div class="hero-actions">
+            <button type="button" class="secondary" onclick="voltarHome()">Página Inicial</button>
+            <button type="button" id="btn-atalho-modulo" onclick="acaoRapidaModulo()">Ação rápida</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navegação por abas -->
+      <nav class="tabs">
+        <button class="tab-button active" data-tab="estoque">Estoque</button>
+        <button class="tab-button" data-tab="produto">Cadastro de Produto</button>
+        <button class="tab-button" data-tab="venda">Lançamento de Venda</button>
+        <button class="tab-button" data-tab="historico">Histórico de Vendas</button>
+        <button class="tab-button" data-tab="insumos">Cadastro de Insumos</button>
+        <button class="tab-button" data-tab="estoque-insumos">Estoque de Insumos</button>
+      </nav>
+
+      <!-- Conteúdo das abas -->
+      <main>
+
+        <!-- ================================================== -->
+        <!-- ABA: ESTOQUE DE PRODUTOS -->
+        <!-- ================================================== -->
+        <section id="tab-estoque" class="tab-content active">
+          <div class="section-header">
+            <div>
+              <h2>Visão Geral do Estoque</h2>
+              <p class="section-subtitle">Produtos disponíveis para comercialização</p>
+            </div>
+            <button id="btn-recarregar-produtos">Atualizar estoque</button>
+          </div>
+
+          <div class="card">
+            <div id="lista-produtos" class="table-wrapper"></div>
+          </div>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- ABA: CADASTRO DE PRODUTO -->
+        <!-- ================================================== -->
+        <section id="tab-produto" class="tab-content">
+          <div class="section-header">
+            <div>
+              <h2>Cadastro de Produto</h2>
+              <p class="section-subtitle">Registre novos produtos e vincule os insumos utilizados</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <form id="form-produto">
+              <!-- Campo escondido para edição -->
+              <input type="hidden" id="produto-id" />
+
+              <!-- Dados básicos do produto -->
+              <div class="form-grid">
+                <div>
+                  <label for="nome">Nome do produto</label>
+                  <input type="text" id="nome" required />
+                </div>
+
+                <div>
+                  <label for="codigo">Código</label>
+                  <input type="text" id="codigo" required />
+                </div>
+
+                <div>
+                  <label for="quantidade">Quantidade produzida</label>
+                  <input type="number" id="quantidade" min="0" required />
+                </div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <!-- Área de insumos usados no produto -->
+              <div class="mini-title-block">
+                <h3>Insumos usados na produção</h3>
+                <p>Adicione um ou mais insumos para registrar o consumo no estoque</p>
+              </div>
+
+              <div class="form-grid">
+                <div>
+                  <label for="insumo-produto">Insumo</label>
+                  <select id="insumo-produto"></select>
+                </div>
+
+                <div>
+                  <label for="quantidade-insumo-produto">Quantidade usada</label>
+                  <input type="number" id="quantidade-insumo-produto" min="1" />
+                </div>
+              </div>
+
+              <div class="actions" style="margin-top: 10px;">
+                <button type="button" id="btn-adicionar-insumo-produto">Adicionar insumo</button>
+              </div>
+
+              <!-- Tabela com insumos vinculados -->
+              <div id="lista-insumos-produto" class="table-wrapper"></div>
+
+              <!-- Botões do formulário -->
+              <div class="actions" style="margin-top: 18px;">
+                <button type="submit">Salvar produto</button>
+                <button type="button" id="btn-cancelar-edicao" class="secondary">Cancelar edição</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- ABA: LANÇAMENTO DE VENDA -->
+        <!-- ================================================== -->
+        <section id="tab-venda" class="tab-content">
+          <div class="section-header">
+            <div>
+              <h2>Lançamento de Venda</h2>
+              <p class="section-subtitle">Registre a saída de produtos do estoque</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <form id="form-venda">
+              <div class="form-grid">
+                <div>
+                  <label for="produto-venda">Produto</label>
+                  <select id="produto-venda" required></select>
+                </div>
+
+                <div>
+                  <label for="quantidade-venda">Quantidade vendida</label>
+                  <input type="number" id="quantidade-venda" min="1" required />
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit">Registrar venda</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- ABA: HISTÓRICO DE VENDAS -->
+        <!-- ================================================== -->
+        <section id="tab-historico" class="tab-content">
+          <div class="section-header">
+            <div>
+              <h2>Histórico de Vendas</h2>
+              <p class="section-subtitle">Acompanhe o registro das vendas realizadas</p>
+            </div>
+            <button id="btn-recarregar-vendas">Atualizar histórico</button>
+          </div>
+
+          <div class="card">
+            <div id="lista-vendas" class="table-wrapper"></div>
+          </div>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- ABA: CADASTRO DE INSUMOS -->
+        <!-- ================================================== -->
+        <section id="tab-insumos" class="tab-content">
+          <div class="section-header">
+            <div>
+              <h2>Cadastro de Insumos</h2>
+              <p class="section-subtitle">Gerencie insumos e dados dos fornecedores</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <form id="form-insumo">
+              <!-- Campo escondido para edição -->
+              <input type="hidden" id="insumo-id" />
+
+              <!-- Primeira linha do formulário -->
+              <div class="form-grid">
+                <div>
+                  <label for="descricao-insumo">Descrição</label>
+                  <input type="text" id="descricao-insumo" required />
+                </div>
+
+                <div>
+                  <label for="fornecedor-insumo">Fornecedor</label>
+                  <input type="text" id="fornecedor-insumo" required />
+                </div>
+
+                <div>
+                  <label for="quantidade-insumo">Quantidade</label>
+                  <input type="number" id="quantidade-insumo" min="0" required />
+                </div>
+
+                <div>
+                  <label for="cep-insumo">CEP</label>
+                  <input type="text" id="cep-insumo" />
+                </div>
+              </div>
+
+              <!-- Botão de busca de CEP -->
+              <div class="actions" style="margin-bottom: 18px;">
+                <button type="button" id="btn-buscar-cep">Buscar CEP</button>
+              </div>
+
+              <!-- Segunda linha do formulário -->
+              <div class="form-grid">
+                <div>
+                  <label for="rua-insumo">Rua</label>
+                  <input type="text" id="rua-insumo" />
+                </div>
+
+                <div>
+                  <label for="bairro-insumo">Bairro</label>
+                  <input type="text" id="bairro-insumo" />
+                </div>
+
+                <div>
+                  <label for="cidade-insumo">Cidade</label>
+                  <input type="text" id="cidade-insumo" />
+                </div>
+
+                <div>
+                  <label for="estado-insumo">Estado</label>
+                  <input type="text" id="estado-insumo" />
+                </div>
+              </div>
+
+              <!-- Botões do formulário -->
+              <div class="actions" style="margin-top: 18px;">
+                <button type="submit">Salvar insumo</button>
+                <button type="button" id="btn-cancelar-edicao-insumo" class="secondary">Cancelar edição</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- ABA: ESTOQUE DE INSUMOS -->
+        <!-- ================================================== -->
+        <section id="tab-estoque-insumos" class="tab-content">
+          <div class="section-header">
+            <div>
+              <h2>Estoque de Insumos</h2>
+              <p class="section-subtitle">Controle de matéria-prima e fornecedores cadastrados</p>
+            </div>
+            <button id="btn-recarregar-insumos">Atualizar insumos</button>
+          </div>
+
+          <div class="card">
+            <div id="lista-insumos" class="table-wrapper"></div>
+          </div>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <!-- JS principal -->
+  <script src="app.js"></script>
+</body>
+</html>
